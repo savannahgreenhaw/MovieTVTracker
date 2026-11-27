@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<h1>Find Movies & TV Shows</h1>
+<p>Search TMDB to find something to add to your library.</p>
+
+<!-- SEARCH BAR -->
+<form action="/search" method="GET" class="search-form">
+    <input
+        type="text"
+        name="query"
+        placeholder="Search for a movie or TV show..."
+        value="{{ query }}"
+        required
+    >
+    <button type="submit">Search</button>
+</form>
+
+<!-- SEARCH RESULTS -->
+<div class="library">
+
+    {% for item in results %}
+
+    <div class="movie-card search-card">
+
+        <!-- CLICKABLE CARD FOR SAVED ITEMS -->
+        {% if item.library_id %}
+        <a
+            href="{{ url_for('details', item_id=item.library_id) }}"
+            class="card-overlay"
+            aria-label="View details for {{ item.name if item.media_type == 'tv' else item.title }}"
+        ></a>
+        {% endif %}
+
+        <!-- POSTER -->
+        {% if item.poster_path %}
+        <img
+            src="https://image.tmdb.org/t/p/w500{{ item.poster_path }}"
+            alt="Movie poster"
+            class="movie-poster"
+        >
+        {% endif %}
+
+        <!-- TITLE AND TYPE -->
+        <h2>
+            {{ item.name if item.media_type == "tv" else item.title }}
+        </h2>
+
+        <span class="media-type">
+            {{ item.media_type | title }}
+        </span>
+
+        <!-- DESCRIPTION -->
+        <div class="movie-description">
+            <strong>Description</strong>
+            <p>
+                {{ item.overview[:120] if item.overview else "No description available." }}
+            </p>
+        </div>
+
+        <!-- RELEASE DATE -->
+        <div class="release-date">
+            <strong>Release Date</strong>
+            <p>
+                {{ item.first_air_date if item.media_type == "tv" else item.release_date }}
+            </p>
+        </div>
+
+        <!-- PERSONAL RATING -->
+        {% if item.personal_rating is not none %}
+        <p class="personal-rating">
+            <strong>My Rating:</strong> {{ item.personal_rating }}/5 ⭐
+        </p>
+        {% endif %}
+
+        <!-- ALREADY IN LIBRARY -->
+        {% if item.library_id %}
+
+        <form
+            action="{{ url_for('remove_from_search', item_id=item.library_id) }}"
+            method="POST"
+            class="card-buttons"
+        >
+            <input type="hidden" name="query" value="{{ query }}">
+
+            <button type="submit" class="remove-button">
+                {% if item.library_status == "Have Watched" %}
+                    Remove from Watched
+                {% elif item.library_status == "Watching" %}
+                    Remove from Watching
+                {% else %}
+                    Remove from Watch List
+                {% endif %}
+            </button>
+        </form>
+
+        <!-- NOT IN LIBRARY: ADD BUTTONS -->
+        {% else %}
+
+        <form action="/add" method="POST" class="add-buttons">
+
+            <input type="hidden" name="tmdb_id" value="{{ item.id }}">
+            <input type="hidden" name="media_type" value="{{ item.media_type }}">
+            <input type="hidden" name="query" value="{{ query }}">
+
+            <button
+                type="submit"
+                name="watch_status"
+                value="Want to Watch"
+                class="want-button"
+            >
+                + Watchlist
+            </button>
+
+            <button
+                type="submit"
+                name="watch_status"
+                value="Watching"
+                class="watching-button"
+            >
+                + Watching
+            </button>
+
+            <button
+                type="submit"
+                name="watch_status"
+                value="Have Watched"
+                class="watched-button"
+            >
+                ✓ Finished
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<!-- NO RESULTS MESSAGE -->
+{% if query and not results %}
+<p>No results found. Try another title.</p>
+{% endif %}
+
+{% endblock %}

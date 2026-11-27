@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>My Movie & TV Tracker</h1>
+<p>Keep track of everything you watch.</p>
+
+
+<!-- WATCHLIST -->
+<h2 class="section-heading">📌 My Watchlist</h2>
+
+<div class="library">
+    {% for item in watchlist %}
+    <div class="movie-card">
+
+        <a href="{{ url_for('details', item_id=item.id) }}" class="details-link">
+            {% if item.poster_path %}
+            <img
+                src="https://image.tmdb.org/t/p/w500{{ item.poster_path }}"
+                alt="{{ item.title }} poster"
+                class="movie-poster"
+            >
+            {% endif %}
+
+            <h2>{{ item.title }}</h2>
+            <p>View Details →</p>
+        </a>
+
+        <p>{{ item.media_type | title }}</p>
+        <p><strong>Status:</strong> Want to Watch</p>
+
+        {% if item.personal_rating is not none %}
+        <p><strong>My Rating:</strong> {{ item.personal_rating }}/5 ⭐</p>
+        {% endif %}
+
+        <div class="card-buttons">
+            <form action="{{ url_for('update_status', item_id=item.id) }}" method="POST">
+                <input type="hidden" name="watch_status" value="Watching">
+                <button type="submit" class="watching-button">Start Watching</button>
+            </form>
+
+            <form action="{{ url_for('update_status', item_id=item.id) }}" method="POST">
+                <input type="hidden" name="watch_status" value="Have Watched">
+                <button type="submit" class="watched-button">Finished</button>
+            </form>
+
+            <form action="{{ url_for('remove_from_library', item_id=item.id) }}" method="POST">
+                <button type="submit" class="remove-button">Remove</button>
+            </form>
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+
+{% if not watchlist %}
+<p>Your watchlist is empty.</p>
+{% endif %}
+
+<hr class="section-divider">
+
+
+<!-- CURRENTLY WATCHING -->
+<h2 class="section-heading">▶ Currently Watching</h2>
+
+<div class="library">
+    {% for item in watching %}
+    <div class="movie-card">
+
+        <a href="{{ url_for('details', item_id=item.id) }}" class="details-link">
+            {% if item.poster_path %}
+            <img
+                src="https://image.tmdb.org/t/p/w500{{ item.poster_path }}"
+                alt="{{ item.title }} poster"
+                class="movie-poster"
+            >
+            {% endif %}
+
+            <h2>{{ item.title }}</h2>
+            <p>View Details →</p>
+        </a>
+
+        <p>{{ item.media_type | title }}</p>
+        <p><strong>Status:</strong> Watching</p>
+
+        {% if item.personal_rating is not none %}
+        <p><strong>My Rating:</strong> {{ item.personal_rating }}/5 ⭐</p>
+        {% endif %}
+
+        <div class="card-buttons">
+            <form action="{{ url_for('update_status', item_id=item.id) }}" method="POST">
+                <input type="hidden" name="watch_status" value="Want to Watch">
+                <button type="submit" class="want-button">Watch Later</button>
+            </form>
+
+            <form action="{{ url_for('update_status', item_id=item.id) }}" method="POST">
+                <input type="hidden" name="watch_status" value="Have Watched">
+                <button type="submit" class="watched-button">Finished</button>
+            </form>
+
+            <form action="{{ url_for('remove_from_library', item_id=item.id) }}" method="POST">
+                <button type="submit" class="remove-button">Remove</button>
+            </form>
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+
+{% if not watching %}
+<p>You aren't currently watching anything.</p>
+{% endif %}
+
+<hr class="section-divider">
+
+
+<!-- FINISHED -->
+<h2 class="section-heading">✓ Finished</h2>
+
+<div class="library">
+    {% for item in watched %}
+    <div class="movie-card">
+
+        <a href="{{ url_for('details', item_id=item.id) }}" class="details-link">
+            {% if item.poster_path %}
+            <img
+                src="https://image.tmdb.org/t/p/w500{{ item.poster_path }}"
+                alt="{{ item.title }} poster"
+                class="movie-poster"
+            >
+            {% endif %}
+
+            <h2>{{ item.title }}</h2>
+            <p>View Details →</p>
+        </a>
+
+        <p>{{ item.media_type | title }}</p>
+        <p><strong>Status:</strong> Have Watched</p>
+
+        {% if item.personal_rating is not none %}
+        <p><strong>My Rating:</strong> {{ item.personal_rating }}/5 ⭐</p>
+        {% endif %}
+
+        <div class="card-buttons">
+            <form action="{{ url_for('update_status', item_id=item.id) }}" method="POST">
+                <input type="hidden" name="watch_status" value="Watching">
+                <button type="submit" class="watching-button">Watch Again</button>
+            </form>
+
+            <form action="{{ url_for('remove_from_library', item_id=item.id) }}" method="POST">
+                <button type="submit" class="remove-button">Remove</button>
+            </form>
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+
+{% if not watched %}
+<p>You haven't finished watching anything yet.</p>
+{% endif %}
+
+{% endblock %}

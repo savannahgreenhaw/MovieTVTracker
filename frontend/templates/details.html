@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- BACK TO LIBRARY -->
+<a href="/" class="back-link">← Back to My Library</a>
+
+<div class="details-container">
+
+    <!-- MOVIE / SHOW INFORMATION -->
+    <div class="details-top">
+
+        {% if item.poster_path %}
+        <img
+            src="https://image.tmdb.org/t/p/w500{{ item.poster_path }}"
+            alt="{{ item.title }} poster"
+            class="details-poster"
+        >
+        {% endif %}
+
+        <div class="details-info">
+
+            <h1>{{ item.title }}</h1>
+
+            <span class="media-type">
+                {{ item.media_type | title }}
+            </span>
+
+            {% if tmdb.tagline %}
+            <p class="tagline">{{ tmdb.tagline }}</p>
+            {% endif %}
+
+            <p>
+                <strong>Release Date:</strong>
+                {{ tmdb.release_date or "Unknown" }}
+            </p>
+
+            <p>
+                <strong>Genres:</strong>
+                {{ tmdb.genres | join(", ") if tmdb.genres else "Unknown" }}
+            </p>
+
+            {% if tmdb.runtime %}
+            <p>
+                <strong>Runtime:</strong> {{ tmdb.runtime }} minutes
+            </p>
+            {% endif %}
+
+            {% if tmdb.episode_runtime %}
+            <p>
+                <strong>Episode Runtime:</strong>
+                {{ tmdb.episode_runtime[0] }} minutes
+            </p>
+            {% endif %}
+
+            <p>
+                <strong>TMDB Rating:</strong>
+                {% if tmdb.tmdb_rating is not none %}
+                    ⭐ {{ "%.1f" | format(tmdb.tmdb_rating) }}/10
+                    ({{ tmdb.vote_count }} votes)
+                {% else %}
+                    Not available
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Your Status:</strong>
+                {{ item.watch_status }}
+            </p>
+
+        </div>
+
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- DESCRIPTION -->
+    <div class="details-description">
+
+        <h2>Overview</h2>
+
+        <p>
+            {{ tmdb.description or "No description available." }}
+        </p>
+
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- PERSONAL REVIEW -->
+    <div class="personal-details">
+
+        <h2>My Personal Review</h2>
+
+        <p>Keep your own rating, thoughts, and notes about this title.</p>
+
+        <form
+            action="{{ url_for('update_details', item_id=item.id) }}"
+            method="POST"
+            class="details-form"
+        >
+
+            <!-- STAR RATING -->
+            <label>
+                <strong>My Rating (1–5 Stars)</strong>
+            </label>
+
+            <div class="star-rating">
+
+                {% for star in [5, 4, 3, 2, 1] %}
+                <input
+                    type="radio"
+                    id="star{{ star }}"
+                    name="personal_rating"
+                    value="{{ star }}"
+                    {% if item.personal_rating == star %}checked{% endif %}
+                >
+
+                <label for="star{{ star }}">★</label>
+                {% endfor %}
+
+            </div>
+
+            <p class="rating-help">
+                Select a star rating from 1 to 5.
+            </p>
+
+            <!-- WRITTEN REVIEW -->
+            <label for="review">
+                <strong>My Review</strong>
+            </label>
+
+            <textarea
+                id="review"
+                name="review"
+                rows="5"
+                placeholder="What did you think about this movie or show?"
+            >{{ item.review or "" }}</textarea>
+
+            <!-- PERSONAL NOTES -->
+            <label for="notes">
+                <strong>My Notes</strong>
+            </label>
+
+            <textarea
+                id="notes"
+                name="notes"
+                rows="5"
+                placeholder="Add anything you want to remember..."
+            >{{ item.notes or "" }}</textarea>
+
+            <!-- SAVE -->
+            <button type="submit" class="save-button">
+                Save My Review
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
